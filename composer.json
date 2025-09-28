@@ -1,0 +1,44 @@
+{
+  "name": "thinkhuge/assignment",
+  "type": "project",
+  "description": "Technical assignment.",
+  "keywords": [
+    "php",
+    "test",
+    "crud"
+  ],
+  "license": "MIT",
+  "require": {
+    "php": "^8.3",
+    "ext-pdo": "*",
+    "jenssegers/blade": "^2.0",
+    "vlucas/phpdotenv": "^5.6"
+  },
+  "autoload": {
+    "psr-4": {
+      "ThinkHuge\\": "src/"
+    }
+  },
+  "scripts": {
+    "fix": "php-cs-fixer fix",
+    "fix:test": "php-cs-fixer fix --dry-run --diff",
+    "post-root-package-install": [
+      "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+    ]
+  },
+  "files": [
+    "src/Helpers/system.php",
+    "src/Helpers/string.php"
+  ],
+  "config": {
+    "optimize-autoloader": true,
+    "preferred-install": "dist",
+    "sort-packages": true
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "require-dev": {
+    "friendsofphp/php-cs-fixer": "^3.88",
+    "symfony/var-dumper": "^7.3"
+  }
+}
