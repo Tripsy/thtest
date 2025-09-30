@@ -44,7 +44,7 @@ class Response
     }
 
     /**
-     * @description Set multiple headers
+     * Set multiple headers
      *
      * @param array<string, string> $headers
      */
@@ -55,8 +55,47 @@ class Response
         return $this;
     }
 
+    public function withCookie(
+        string $name,
+        string $value,
+        int $lifetime = 0,
+        string $path = '/',
+        string $domain = '',
+        bool $secure = false,
+        bool $httpOnly = true,
+        string $sameSite = 'Lax' // Lax | Strict | None
+    ): self {
+        $expire = $lifetime > 0 ? time() + $lifetime : 0;
+
+        $cookie = urlencode($name) . '=' . urlencode($value);
+
+        if ($expire > 0) {
+            $cookie .= '; Expires=' . gmdate('D, d-M-Y H:i:s T', $expire);
+        }
+        if ($path) {
+            $cookie .= '; Path=' . $path;
+        }
+        if ($domain) {
+            $cookie .= '; Domain=' . $domain;
+        }
+        if ($secure) {
+            $cookie .= '; Secure';
+        }
+        if ($httpOnly) {
+            $cookie .= '; HttpOnly';
+        }
+        if ($sameSite) {
+            $cookie .= '; SameSite=' . $sameSite;
+        }
+
+        // Multiple cookies → append instead of overwrite
+        $this->headers['Set-Cookie'][] = $cookie;
+
+        return $this;
+    }
+
     /**
-     * @description Set CORS headers
+     * Set CORS headers
      *
      * @param string $origin
      * @param string $methods
@@ -104,21 +143,16 @@ class Response
         return $this;
     }
 
-    /**
-     * @throws \Exception
-     */
     private function content(): void
     {
         echo match ($this->contentType) {
             ContentType::JSON => json_encode($this->content),
-            ContentType::HTML, ContentType::TEXT => $this->content,
-            default => throw new \Exception('Not implemented (eg: ' . $this->contentType->value . ')'),
+            default => $this->content,
         };
     }
 
     /**
      * @return void
-     * @throws \Exception
      */
     public function output(): void
     {
@@ -141,8 +175,7 @@ class Response
     }
 
     /**
-     * @description Create a new Response instance
-     * @throws \Exception
+     * Create a new Response instance
      *
      * @example Response::create('Hello World', HttpStatus::OK);
      * @example
@@ -162,8 +195,6 @@ class Response
 
     /**
      * @example Response::json(['foo' => 'bar'], HttpStatus::OK);
-     *
-     * @throws \Exception
      */
     public static function json(array $data, HttpStatus $statusCode = HttpStatus::OK): self
     {
@@ -172,8 +203,6 @@ class Response
 
     /**
      * @example Response::html('<h1>Lorem ipsum</h1>', HttpStatus::OK);
-     *
-     * @throws \Exception
      */
     public static function html(string $content, HttpStatus $statusCode = HttpStatus::OK): self
     {
@@ -182,8 +211,6 @@ class Response
 
     /**
      * @example Response::redirect('https://example.com', HttpStatus::FOUND);
-     *
-     * @throws \Exception
      */
     public static function redirect(string $url, HttpStatus $statusCode = HttpStatus::FOUND): self
     {

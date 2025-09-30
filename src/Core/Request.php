@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Core;
 
+use ThinkHuge\Models\UserModel;
+
 class Request
 {
     private array $query;
@@ -15,6 +17,7 @@ class Request
     private string $method;
     private string $uri;
     private string $body;
+    private ?UserModel $user;
 
     public function __construct()
     {
@@ -27,6 +30,7 @@ class Request
         $this->method = $this->determineMethod();
         $this->uri = $this->determineUri();
         $this->body = file_get_contents('php://input') ?: '';
+        $this->user = null;
     }
 
     /**
@@ -288,5 +292,31 @@ class Request
     private function determineUri(): string
     {
         return $this->server['REQUEST_URI'] ?? '/';
+    }
+
+    /**
+     * Get all cookies
+     */
+    public function cookies(): array
+    {
+        return $this->cookies;
+    }
+
+    /**
+     * Get a specific cookie by name
+     */
+    public function cookie(string $name, mixed $default = null): mixed
+    {
+        return $this->cookies[$name] ?? $default;
+    }
+
+    public function setUser($user): void
+    {
+        $this->user = $user;
+    }
+
+    public function getUser(): UserModel
+    {
+        return $this->user;
     }
 }

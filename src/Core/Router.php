@@ -73,7 +73,7 @@ class Router
     }
 
     /**
-     * @description Add route name to the last defined route
+     * Add route name to the last defined route
      * @example Router::get('/user/create', [UserController::class, 'create'])->name('user.create');
      *
      * @param string $name
@@ -94,7 +94,7 @@ class Router
     }
 
     /**
-     * @description Add global middleware
+     * Add global middleware
      * @example Router::middleware([CorsMiddleware::class, LoggingMiddleware::class])
      *
      * @param string|array $middleware
@@ -112,7 +112,7 @@ class Router
     }
 
     /**
-     * @description Add middleware to the last defined route
+     * Add middleware to the last defined route
      * @example
      * ```
      * Router::get('/user/create', [UserController::class, 'create'])
@@ -145,7 +145,7 @@ class Router
     }
 
     /**
-     * @description Generate route link
+     * Generate route link
      * @example Router::link('user.update', ['id' => 1]);
      *
      * @param string $name
@@ -214,7 +214,7 @@ class Router
     }
 
     /**
-     * @description Convert route pattern to regex (eg: /user/{id} => #^\/user\/(?P<id>[^\/]+)$#)
+     * Convert route pattern to regex (eg: /user/{id} => #^\/user\/(?P<id>[^\/]+)$#)
      *
      * @param string $route
      * @return string
@@ -292,7 +292,7 @@ class Router
     }
 
     /**
-     * @description Execute the middleware stack
+     * Execute the middleware stack
      *
      * @throws \Exception
      */

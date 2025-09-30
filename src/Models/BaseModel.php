@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Models;
 
-use ThinkHuge\Core\MySql;
 use PDO;
+use ThinkHuge\Core\MySql;
 
 abstract class BaseModel
 {
@@ -24,6 +24,11 @@ abstract class BaseModel
     protected function setTable(string $table): void
     {
         $this->table = $table;
+    }
+
+    public function getTable(): string
+    {
+        return $this->table;
     }
 
     protected function setColumns(array $columns): void
@@ -52,22 +57,34 @@ abstract class BaseModel
     /**
      * Fill model with data (e.g., from database)
      */
-    public function fill(object $data): self
+    public function fill(object $data, array $columns = []): self
     {
-        foreach ($this->columns as $column) {
+        $columns = $columns ? array_intersect($columns, $this->columns) : $this->columns;
+
+        // TODO I could use reflection to transform values to types declared in the model
+        foreach ($columns as $column) {
             if (isset($data->$column)) {
                 $this->$column = $data->$column;
             }
         }
+
         return $this;
     }
 
+    public function rawSelectFirst(string $sql, array $binds = []): static
+    {
+        $stmt = $this->db->prepare($sql. ' LIMIT 1');
+        $stmt->execute($binds);
+
+        return $stmt->fetch(PDO::FETCH_OBJ);
+    }
+
     /**
-     * @description Get entry by ID
+     * Get entry by ID
      */
     public function getById(int $id): ?self
     {
-        $stmt = $this->db->prepare("SELECT * FROM {$this->table} WHERE id = :id LIMIT 1");
+        $stmt = $this->db->prepare("SELECT * FROM $this->table WHERE id = :id LIMIT 1");
         $stmt->execute(['id' => $id]);
         $data = $stmt->fetch(PDO::FETCH_OBJ);
 
@@ -75,36 +92,67 @@ abstract class BaseModel
     }
 
     /**
-     * @description Soft delete entry
+     * Soft delete entry
      *
      * @throws \Exception
      */
     public function softDelete(): bool
     {
+        // TODO use transaction
         if (!$this->id) {
             throw new \Exception('Cannot delete entry without ID');
         }
 
         $stmt = $this->db->prepare(
-            "UPDATE {$this->table} SET deleted_at = NOW() WHERE id = :id"
+            "UPDATE $this->table SET deleted_at = NOW() WHERE id = :id"
         );
 
         return $stmt->execute(['id' => $this->id]);
     }
 
     /**
-     * @description Delete entry
+     * Delete entry
      *
      * @throws \Exception
      */
     public function delete(): bool
     {
+        // TODO use transaction
+
         if (!$this->id) {
             throw new \Exception('Cannot delete entry without ID');
         }
 
-        $stmt = $this->db->prepare("DELETE FROM {$this->table} WHERE id = :id");
+        $stmt = $this->db->prepare("DELETE FROM $this->table WHERE id = :id");
 
         return $stmt->execute(['id' => $this->id]);
+    }
+
+    /**
+     * Update existing entry
+     *
+     * @throws \Exception
+     */
+    public function update(array $data): bool
+    {
+        if (!$this->id) {
+            throw new \Exception('Cannot update user without ID');
+        }
+
+        $setParts = [];
+
+        foreach ($data as $column => $value) {
+            $setParts[] = "`$column` = :$column";
+        }
+
+        $setClause = implode(', ', $setParts);
+
+        $stmt = $this->db->prepare(
+            "UPDATE $this->table SET $setClause WHERE id = :id"
+        );
+
+        return $stmt->execute(array_merge($data, [
+            'id' => $this->id,
+        ]));
     }
 }

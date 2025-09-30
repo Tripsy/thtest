@@ -29,7 +29,7 @@ final class UserModel extends BaseModel
     }
 
     /**
-     * @description Save a new user
+     * Save a new user
      */
     public function save(): int
     {
@@ -47,29 +47,6 @@ final class UserModel extends BaseModel
 
         return $this->id;
     }
-
-    /**
-     * @description Update existing user
-     *
-     * @throws \Exception
-     */
-    public function update(): bool
-    {
-        if (!$this->id) {
-            throw new \Exception('Cannot update user without ID');
-        }
-
-        $stmt = $this->db->prepare(
-            "UPDATE {$this->table} SET name = :name, email = :email, updated_at = NOW() WHERE id = :id"
-        );
-
-        return $stmt->execute([
-            'id'    => $this->id,
-            'name'  => $this->name,
-            'email' => $this->email,
-        ]);
-    }
-
 
     /**
      * Get all users

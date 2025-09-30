@@ -25,7 +25,7 @@ class Config
     }
 
     /**
-     * @description Add custom config values
+     * Add custom config values
      *
      * @example Config::set('foo', 'bar');
      *

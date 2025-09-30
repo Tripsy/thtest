@@ -24,21 +24,15 @@ class ApiResponseData
     }
 
     /**
-     * @description Set `key` value in $this->result
-     *
-     * @throws \Exception
+     * Set `key` value in $this->result
      */
     private function set(string $key, mixed $value): void
     {
-        if (array_key_exists($key, $this->result)) {
-            $this->result[$key] = $value;
-        } else {
-            throw new \Exception('Invalid `ApiResponse` key: ' . $key);
-        }
+        $this->result[$key] = $value;
     }
 
     /**
-     * @description Get `key` value from $this->result
+     * Get `key` value from $this->result
      */
     private function get(string $key, mixed $default = null): mixed
     {
@@ -46,9 +40,7 @@ class ApiResponseData
     }
 
     /**
-     * @description Shortcut method used to set `success`
-     *
-     * @throws \Exception
+     * Shortcut method used to set `success`
      */
     public function success(bool $value = true): self
     {
@@ -58,9 +50,7 @@ class ApiResponseData
     }
 
     /**
-     * @description Shortcut method used to set `success`
-     *
-     * @throws \Exception
+     * Shortcut method used to set `success`
      */
     public function message(string $value): self
     {
@@ -70,9 +60,7 @@ class ApiResponseData
     }
 
     /**
-     * @description Shortcut method used to set `errors`
-     *
-     * @throws \Exception
+     * Shortcut method used to set `errors`
      */
     public function errors(array $value): self
     {
@@ -82,7 +70,7 @@ class ApiResponseData
     }
 
     /**
-     * @description Push message to `errors` key
+     * Push message to `errors` key
      */
     public function pushError(string $value, ?string $key = null): self
     {
@@ -92,7 +80,7 @@ class ApiResponseData
     }
 
     /**
-     * @description Shortcut method used to set `data`
+     * Shortcut method used to set `data`
      *
      * @throws \Exception
      */
@@ -114,7 +102,7 @@ class ApiResponseData
     }
 
     /**
-     * @description Shortcut method used to set `meta`
+     * Shortcut method used to set `meta`
      *
      * @throws \Exception
      */

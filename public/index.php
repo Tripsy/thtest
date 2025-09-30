@@ -23,6 +23,11 @@ try {
 
     Router::setContainer($container);
 
+    // Set middleware
+    Router::middleware([
+        \ThinkHuge\Middlewares\AuthMiddleware::class
+    ]);
+
     // Define routes
     Router::get('/', [\ThinkHuge\Controllers\IndexController::class, 'index'])->name('index');
 
@@ -32,18 +37,15 @@ try {
     Router::get('/user/update/{id}', [\ThinkHuge\Controllers\UserController::class, 'edit'])->name('user');
 
     Router::post('/api/user', [\ThinkHuge\Controllers\UserApiController::class, 'create'])
-        ->name('api.user.create')
-        ->withMiddleware(\ThinkHuge\Middlewares\AuthMiddleware::class);
+        ->name('api.user.create');
 
     Router::get('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'read'])->name('api.user.read');
 
     Router::put('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'update'])
-        ->name('api.user.update')
-        ->withMiddleware(\ThinkHuge\Middlewares\AuthMiddleware::class);
+        ->name('api.user.update');
 
     Router::delete('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'delete'])
-        ->name('api.user.delete')
-        ->withMiddleware(\ThinkHuge\Middlewares\AuthMiddleware::class);
+        ->name('api.user.delete');
 
     Router::get('/login', [\ThinkHuge\Controllers\AuthController::class, 'login'])->name('auth.login');
     Router::get('/logout', [\ThinkHuge\Controllers\AuthController::class, 'logout'])->name('auth.logout');
