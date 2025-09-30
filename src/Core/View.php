@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Core;
 
-use Jenssegers\Blade\Blade;
+use eftec\bladeone\BladeOne;
 
 class View
 {
-    protected static Blade $blade;
+    protected static ?BladeOne $blade = null;
 
-    public static function getEngine(): Blade
+    public static function getEngine(): BladeOne
     {
         if (!self::$blade) {
-            self::$blade = new Blade(
+            self::$blade = new BladeOne(
                 __DIR__ . '/../../resources/views',
                 __DIR__ . '/../../cache'
             );
@@ -22,8 +22,11 @@ class View
         return self::$blade;
     }
 
+    /**
+     * @throws \Exception
+     */
     public static function render(string $template, array $data = []): string
     {
-        return self::getEngine()->render($template, $data);
+        return self::getEngine()->run($template, $data);
     }
 }

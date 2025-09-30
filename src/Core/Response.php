@@ -65,20 +65,20 @@ class Response
      */
     public function cors(string $origin = '*', string $methods = 'GET, POST, PUT, DELETE, OPTIONS', string $headers = 'Content-Type, Authorization'): self
     {
-       $this->withHeaders([
-            'Access-Control-Allow-Origin' => $origin,
-            'Access-Control-Allow-Methods' => $methods,
-            'Access-Control-Allow-Headers' => $headers,
-        ]);
+        $this->withHeaders([
+             'Access-Control-Allow-Origin' => $origin,
+             'Access-Control-Allow-Methods' => $methods,
+             'Access-Control-Allow-Headers' => $headers,
+         ]);
 
-       return $this;
+        return $this;
     }
 
     public function isJson(array $data): self
     {
         $this->contentType = ContentType::JSON;
 
-        $this->setHeader('Content-Type', $this->contentType);
+        $this->setHeader('Content-Type', $this->contentType->value);
         $this->setContent(json_encode($data));
 
         return $this;
@@ -88,7 +88,7 @@ class Response
     {
         $this->contentType = ContentType::HTML;
 
-        $this->setHeader('Content-Type', $this->contentType);
+        $this->setHeader('Content-Type', $this->contentType->value);
         $this->setContent($content);
 
         return $this;
@@ -112,7 +112,7 @@ class Response
         echo match ($this->contentType) {
             ContentType::JSON => json_encode($this->content),
             ContentType::HTML, ContentType::TEXT => $this->content,
-            default => throw new \Exception('Not implemented'),
+            default => throw new \Exception('Not implemented (eg: ' . $this->contentType->value . ')'),
         };
     }
 
@@ -131,7 +131,7 @@ class Response
 
         // Set default Content-Type if not set
         if (!isset($this->headers['Content-Type'])) {
-            header("Content-Type: {$this->contentType}");
+            header("Content-Type: {$this->contentType->value}");
         }
 
         // Output content
@@ -165,9 +165,9 @@ class Response
      *
      * @throws \Exception
      */
-    public static function json(array $data, HttpStatus $statusCode = HttpStatus::OK): void
+    public static function json(array $data, HttpStatus $statusCode = HttpStatus::OK): self
     {
-        self::create()->isJson($data)->setStatusCode($statusCode)->output();
+        return self::create()->isJson($data)->setStatusCode($statusCode);
     }
 
     /**
@@ -175,9 +175,9 @@ class Response
      *
      * @throws \Exception
      */
-    public static function html(string $content, HttpStatus $statusCode = HttpStatus::OK): void
+    public static function html(string $content, HttpStatus $statusCode = HttpStatus::OK): self
     {
-        self::create()->isHtml($content)->setStatusCode($statusCode)->output($statusCode);
+        return self::create()->isHtml($content)->setStatusCode($statusCode);
     }
 
     /**
@@ -185,8 +185,8 @@ class Response
      *
      * @throws \Exception
      */
-    public static function redirect(string $url, HttpStatus $statusCode = HttpStatus::FOUND): void
+    public static function redirect(string $url, HttpStatus $statusCode = HttpStatus::FOUND): self
     {
-        self::create()->isRedirect($url)->setStatusCode($statusCode)->output($statusCode);
+        return self::create()->isRedirect($url)->setStatusCode($statusCode);
     }
 }

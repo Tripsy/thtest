@@ -16,9 +16,11 @@ class Config
         // Load .env only once
         if (empty(self::$env)) {
             $dotenv = Dotenv::createImmutable($basePath);
-            $dotenv->load();
+            //            $dotenv->load();
+            $vars = $dotenv->load();
 
-            self::$env = $_ENV;
+            //            self::$env = $_ENV;
+            self::$env = $vars;
         }
     }
 
@@ -43,5 +45,10 @@ class Config
         }
 
         return self::$env[$key] ?? $default;
+    }
+
+    public static function all(): array
+    {
+        return array_merge(self::$env, self::$custom);
     }
 }

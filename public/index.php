@@ -5,74 +5,61 @@ declare(strict_types=1);
 require __DIR__ . '/../vendor/autoload.php';
 
 use ThinkHuge\Core\Config;
+use ThinkHuge\Core\Container;
+use ThinkHuge\Core\Request;
 use ThinkHuge\Core\Router;
 
-// Setup config
-Config::load(__DIR__ . '/..');
+try {
+    // Setup config
+    Config::load(__DIR__ . '/..');
 
-// Init router
-$router = new Router();
+    $request = Request::createFromGlobals();
+    //    $request->setSomething('value');
 
-// Define routes
-$router->get('/', [\ThinkHuge\Controllers\IndexController::class, 'index']);
+    $container = new Container();
+    $container->instance(Request::class, $request);
+    //    $container->instance(UserRepository::class, DatabaseUserRepository::class);
+    //    $container->bind(Logger::class, FileLogger::class, true);
 
-$router->get('/user', [\ThinkHuge\Controllers\UserController::class, 'index']);
-$router->get('/user/{id}', [\ThinkHuge\Controllers\UserController::class, 'read']);
-$router->post('/user', [\ThinkHuge\Controllers\UserController::class, 'create']);
-$router->put('/user/{id}', [\ThinkHuge\Controllers\UserController::class, 'update']);
-$router->delete('/user/{id}', [\ThinkHuge\Controllers\UserController::class, 'delete']);
+    Router::setContainer($container);
 
-// Dispatch current request
-$router->dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
+    // Define routes
+    Router::get('/', [\ThinkHuge\Controllers\IndexController::class, 'index'])->name('index');
 
-////init vars
-//$CFG = array();
-//
-////load -> settings
-////require_once 'settings.init.php';
-//require_once 'settings.local.php';
-//
-////load -> helper
-//require_once $CFG['path']['config'].'/helper.inc.php';
-//
-////handle error
-//register_shutdown_function(function()
-//{
-//    //vars
-//    $error = error_get_last();
-//
-//    //condition
-//    if ($error && in_array($error['type'], array(1, 4, 16))) //http://php.net/manual/ro/errorfunc.constants.php
-//    {
-//        //vars
-//        $content = array(
-//            'Server' => array(
-//                'site'        => var_server('HTTP_HOST'),
-//                'request_uri' => var_server('REQUEST_URI')
-//            ),
-//            'Code'   => $error['type'],
-//            'File'   => '<span style="font-weight: bold; color: #ff6600">'.$error['file'].'</span>',
-//            'Line'   => '<span style="font-weight: bold; color: #ff6600">'.$error['line'].'</span>',
-//            'Error'  => '<span style="font-weight: bold; color: #ff6600">'.$error['message'].'</span>',
-//        );
-//
-//        $content = '<pre>'.print_r($content, true).'</pre>';
-//
-//        //email
-//        err_email($content);
-//    }
-//});
-//
-////load -> library
-//require_once $CFG['path']['library'].'/Core/AutoLoader.class.php';
-//require_once $CFG['path']['library'].'/Core/System.class.php';
-//
-////system -> init
-//$system = new \Core\System($CFG);
-//
-////system -> render
-//$system->render();
+    Router::get('/user', [\ThinkHuge\Controllers\UserController::class, 'find'])->name('user.find');
+    Router::get('/user/{id}', [\ThinkHuge\Controllers\UserController::class, 'view'])->name('user.view');
+    Router::get('/user/create', [\ThinkHuge\Controllers\UserController::class, 'create'])->name('user.create');
+    Router::get('/user/update/{id}', [\ThinkHuge\Controllers\UserController::class, 'edit'])->name('user');
 
-echo 'test';
+    Router::post('/api/user', [\ThinkHuge\Controllers\UserApiController::class, 'create'])
+        ->name('api.user.create')
+        ->withMiddleware(\ThinkHuge\Middlewares\AuthMiddleware::class);
+
+    Router::get('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'read'])->name('api.user.read');
+
+    Router::put('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'update'])
+        ->name('api.user.update')
+        ->withMiddleware(\ThinkHuge\Middlewares\AuthMiddleware::class);
+
+    Router::delete('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'delete'])
+        ->name('api.user.delete')
+        ->withMiddleware(\ThinkHuge\Middlewares\AuthMiddleware::class);
+
+    Router::get('/login', [\ThinkHuge\Controllers\AuthController::class, 'login'])->name('auth.login');
+    Router::get('/logout', [\ThinkHuge\Controllers\AuthController::class, 'logout'])->name('auth.logout');
+
+    Router::get('/api/login', [\ThinkHuge\Controllers\AuthApiController::class, 'login'])->name('api.auth.login');
+    Router::get('/api/logout', [\ThinkHuge\Controllers\AuthApiController::class, 'logout'])->name('api.auth.logout');
+
+    // Dispatch current request
+    Router::dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
+
+    dump(Config::all());
+    //    dump(Router::link('user.find', [], true));
+    //    dump(Router::link('user.view', [], true));
+} catch (\Exception $e) {
+    dump($e->getMessage());
+    dd($e->getTrace());
+}
 
 //after me, there shall be no more

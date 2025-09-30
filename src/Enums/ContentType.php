@@ -4,12 +4,8 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Enums;
 
-use ThinkHuge\Enums\Traits\EnumTrait;
-
 enum ContentType: string
 {
-    use EnumTrait;
-
     case JSON = 'application/json';
     case HTML = 'text/html';
     case XML = 'application/xml';
