@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Controllers;
 
-use ThinkHuge\Core\View;
-
 class UserApiController
 {
     public function create()

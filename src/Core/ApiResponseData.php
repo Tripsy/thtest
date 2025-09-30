@@ -32,14 +32,6 @@ class ApiResponseData
     }
 
     /**
-     * Get `key` value from $this->result
-     */
-    private function get(string $key, mixed $default = null): mixed
-    {
-        return $this->result[$key] ?? $default;
-    }
-
-    /**
      * Shortcut method used to set `success`
      */
     public function success(bool $value = true): self

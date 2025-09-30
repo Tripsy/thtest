@@ -78,7 +78,7 @@ class Container
         $reflection = new \ReflectionClass($class);
 
         if (!$reflection->isInstantiable()) {
-            throw new \Exception("Class {$class} is not instantiable");
+            throw new \Exception("Class $class is not instantiable");
         }
 
         $constructor = $reflection->getConstructor();

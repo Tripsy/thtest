@@ -12,7 +12,6 @@ class Request
     private array $post;
     private array $server;
     private array $cookies;
-    private array $files;
     private array $headers;
     private string $method;
     private string $uri;
@@ -25,7 +24,6 @@ class Request
         $this->post = $_POST ?? [];
         $this->server = $_SERVER ?? [];
         $this->cookies = $_COOKIE ?? [];
-        $this->files = $_FILES ?? [];
         $this->headers = $this->extractHeaders();
         $this->method = $this->determineMethod();
         $this->uri = $this->determineUri();

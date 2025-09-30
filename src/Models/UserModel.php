@@ -34,7 +34,7 @@ final class UserModel extends BaseModel
     public function save(): int
     {
         $stmt = $this->db->prepare(
-            "INSERT INTO {$this->table} (name, email, password, created_at) VALUES (:name, :email, :password, NOW())"
+            "INSERT INTO $this->table (name, email, password, created_at) VALUES (:name, :email, :password, NOW())"
         );
 
         $stmt->execute([
@@ -48,14 +48,14 @@ final class UserModel extends BaseModel
         return $this->id;
     }
 
-    /**
-     * Get all users
-     */
-    public function all(): array
-    {
-        $stmt = $this->db->query("SELECT * FROM {$this->table}");
-        $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
-
-        return array_map(fn ($row) => (new self())->fill($row), $rows);
-    }
+    //    /**
+    //     * Get all users
+    //     */
+    //    public function all(): array
+    //    {
+    //        $stmt = $this->db->query("SELECT * FROM $this->table");
+    //        $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
+    //
+    //        return array_map(fn ($row) => (new self())->fill($row), $rows);
+    //    }
 }
