@@ -19,7 +19,13 @@
   "autoload": {
     "psr-4": {
       "ThinkHuge\\": "src/"
-    }
+    },
+    "files": [
+      "src/Helpers/system.php",
+      "src/Helpers/string.php",
+      "src/Helpers/date.php",
+      "src/Helpers/jwt.php"
+    ]
   },
   "scripts": {
     "fix": "php-cs-fixer fix",
@@ -28,12 +34,6 @@
       "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
     ]
   },
-  "files": [
-    "src/Helpers/system.php",
-    "src/Helpers/string.php",
-    "src/Helpers/date.php",
-    "src/Helpers/jwt.php"
-  ],
   "config": {
     "optimize-autoloader": true,
     "preferred-install": "dist",

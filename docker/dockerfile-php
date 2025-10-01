@@ -1,5 +1,6 @@
 FROM php:8.3-fpm
 
+# Install system dependencies
 RUN apt-get update && apt-get install -y \
     build-essential \
     curl \
@@ -8,36 +9,48 @@ RUN apt-get update && apt-get install -y \
     locales \
     zip \
     unzip \
-    git
+    git \
+    wget
 
-#gd
-RUN apt-get update \
-    && apt-get install -y libpng-dev libjpeg-dev libfreetype6-dev \
-    && docker-php-ext-configure gd --with-jpeg --with-freetype \
+# Install Node.js & npm
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g npm@latest
+
+# Enable pnpm using corepack (this installs pnpm)
+RUN corepack enable pnpm
+
+# Set PATH for pnpm (corepack installs it in a different location)
+ENV PATH="/root/.local/share/pnpm:$PATH"
+
+# Initialize pnpm project
+RUN pnpm init
+
+# Install PHP extensions dependencies
+RUN apt-get update && apt-get install -y \
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    libzip-dev \
+    libicu-dev
+
+# Configure and install PHP extensions
+RUN docker-php-ext-configure gd --with-jpeg --with-freetype \
     && docker-php-ext-install -j$(nproc) gd
 
-#zip
-RUN apt-get update \
-    && apt-get install -y libzip-dev \
-    && docker-php-ext-install zip
+RUN docker-php-ext-install zip
 
-#intl
-RUN apt-get update \
-    && apt-get install -y libicu-dev \
-    && docker-php-ext-configure intl \
+RUN docker-php-ext-configure intl \
     && docker-php-ext-install intl
 
-#curl
+# Install Composer
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
 
-#npm
-#RUN npm install n -g && n latest
-
-#redis
+# Install Redis extension
 RUN pecl install -o -f redis && rm -rf /tmp/pear && docker-php-ext-enable redis
 
-#pdo_mysql
+# Install PDO MySQL
 RUN docker-php-ext-install pdo pdo_mysql
 
-#clean up
+# Clean up
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*

@@ -1,10 +1,13 @@
+@extends('layout', [
+    'meta_title' => 'Login',
+])
 
-<section>
-    <h1>User List</h1>
+@push('header_extra')
 
-    <ul>
-        @foreach ($users as $user)
-            <li>{{ $user['name'] }}</li>
-        @endforeach
-    </ul>
+@endpush
+
+@section('content')
+<section class="container my-8">
+    <h1>Login</h1>
 </section>
+@endsection

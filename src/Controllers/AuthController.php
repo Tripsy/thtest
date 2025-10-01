@@ -10,6 +10,9 @@ use ThinkHuge\Enums\HttpStatus;
 
 class AuthController
 {
+    /**
+     * @throws \Exception
+     */
     public function login(): Response
     {
         $content = View::render('auth.login');
@@ -17,6 +20,9 @@ class AuthController
         return Response::html($content, HttpStatus::OK);
     }
 
+    /**
+     * @throws \Exception
+     */
     public function logout(): Response
     {
         $content = View::render('auth.logout');

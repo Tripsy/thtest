@@ -1,5 +1,5 @@
-<footer>
+<footer class="container">
     <p>
-        &copy; {{ date('Y') }} {{ config('app.name') }}.
+        &copy; {{ date('Y') }} {{ config('APP_NAME') }}.
     </p>
 </footer>

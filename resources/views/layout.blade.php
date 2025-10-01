@@ -3,16 +3,17 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Users</title>
-
+    <title>{{ $meta_title }}</title>
+    <link rel="stylesheet" href="/css/global.css">
+    <script src="/js/scripts.js"></script>
     @stack('header_extra')
 </head>
 <body>
-@include('layouts.header')
+@include('header')
 
 @yield('content')
 
-@include('layouts.footer')
+@include('footer')
 
 @stack('body_extra')
 </body>

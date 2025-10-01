@@ -9,6 +9,7 @@ lerna-debug.log*
 
 # Node.js
 node_modules
+.pnpm-store
 
 # Build artifacts
 dist
@@ -44,3 +45,7 @@ auth.json
 
 # Custom
 /README.md
+
+# Public
+/public/css
+/public/js

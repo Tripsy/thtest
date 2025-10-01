@@ -1,5 +1,5 @@
-<header>
+<header class="container">
     <h1>
-        {{ config('app.name') }}
+        {{ config('APP_NAME') }}
     </h1>
 </header>
