@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Models;
 
-use PDO;
+use ThinkHuge\Enums\UserRole;
 
 final class UserModel extends BaseModel
 {
@@ -22,10 +22,25 @@ final class UserModel extends BaseModel
     {
         parent::__construct();
 
-        $this->setTable('users');
-        $this->setColumns(['name', 'email', 'password']);
+        $this->setTable('user');
+        $this->setColumns(['name', 'email', 'password', 'role']);
         $this->withTimestamps();
         $this->withSoftDelete();
+    }
+
+    public function toArray($columns = []): array
+    {
+        $data = parent::toArray($columns);
+
+        if (isset($data['role'])) {
+            $data['role'] = UserRole::from($data['role'])->name;
+        }
+
+        if (isset($data['password'])) {
+            $data['password'] = '******';
+        }
+
+        return $data;
     }
 
     /**
@@ -34,13 +49,14 @@ final class UserModel extends BaseModel
     public function save(): int
     {
         $stmt = $this->db->prepare(
-            "INSERT INTO $this->table (name, email, password, created_at) VALUES (:name, :email, :password, NOW())"
+            "INSERT INTO $this->table (name, email, password, role, created_at) VALUES (:name, :email, :password, :role, NOW())"
         );
 
         $stmt->execute([
             'name'     => $this->name,
             'email'    => $this->email,
             'password' => password_hash($this->password, PASSWORD_DEFAULT),
+            'role'     => $this->role,
         ]);
 
         $this->id = (int)$this->db->lastInsertId();

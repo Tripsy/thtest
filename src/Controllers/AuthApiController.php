@@ -22,9 +22,8 @@ class AuthApiController
      */
     public function login(Request $request): Response
     {
-        $policy = new AuthPolicy($request, 'auth');
+        $policy = new AuthPolicy($request->getUser());
 
-        // Check if user is authenticated
         $policy->login();
 
         $requestData = [
@@ -37,7 +36,7 @@ class AuthApiController
         $validator = Validator::make($requestData)
             ->required('email')
             ->email('email')
-            ->password('password', 8);
+            ->required('password');
 
         if ($validator->fails()) {
             $responseData->errors($validator->errors());
@@ -56,13 +55,13 @@ class AuthApiController
             'email' => $requestData['email']
         ]);
 
-        if (empty($user->id)) {
+        if (empty($user)) {
             $responseData->message('Invalid email or password (1)');
 
             return Response::json($responseData(), HttpStatus::UNAUTHORIZED);
         }
 
-        if (password_verify($requestData['password'], $user->password)) {
+        if (!password_verify($requestData['password'], $user->password)) {
             // TODO update failed login attempts
 
             $responseData->message('Invalid email or password (2)');
@@ -76,6 +75,9 @@ class AuthApiController
             $authModel = new AuthModel();
             $token = $authModel->setupAuth($request, $user->id);
 
+            $responseData->message('Login successful');
+            $responseData->success(true);
+
             return Response::create()
                 ->withCookie(
                     Config::get('AUTH_TOKEN'),
@@ -87,55 +89,56 @@ class AuthApiController
                     true,
                     'Strict'
                 )
-                ->json($responseData(), HttpStatus::OK);
-        } catch (\Exception) {
-            $responseData->message('Login failed');
+                ->isJson($responseData())
+                ->setStatusCode(HttpStatus::OK);
+        } catch (\Exception $e) {
+            $responseData->message($e->getMessage());
 
             return Response::json($responseData(), HttpStatus::INTERNAL_SERVER_ERROR);
         }
     }
 
-    /**
-     * @throws PolicyException
-     */
-    public function logout(Request $request): Response
-    {
-        $policy = new AuthPolicy($request, 'auth');
-
-        // Check if user is authenticated
-        $policy->logout();
-
-        try {
-            $authModel = new AuthModel();
-
-            $authModel->attachJwtTokenData($request);
-
-            $activeToken = $authModel->getActiveToken();
-
-            if ($activeToken) {
-                $authModel->delete();
-            }
-
-            $responseData = ApiResponseData::create()
-                ->message('Logout successful');
-
-            return Response::create()
-                ->withCookie(
-                    Config::get('AUTH_TOKEN'),
-                    '',
-                    -1800,
-                    '/',
-                    '',
-                    false,
-                    true,
-                    'Strict'
-                )
-                ->json($responseData(), HttpStatus::OK);
-        } catch (\Exception) {
-            $responseData = ApiResponseData::create()
-                ->message('Logout failed');
-
-            return Response::json($responseData(), HttpStatus::INTERNAL_SERVER_ERROR);
-        }
-    }
+//    /**
+//     * @throws PolicyException
+//     */
+//    public function logout(Request $request): Response
+//    {
+//        $policy = new AuthPolicy($request->getUser());
+//
+//        $policy->logout();
+//
+//        try {
+//            $authModel = new AuthModel();
+//
+//            $authModel->attachJwtTokenData($request);
+//
+//            $activeToken = $authModel->getActiveToken();
+//
+//            if ($activeToken) {
+//                $authModel->delete();
+//            }
+//
+//            $responseData = ApiResponseData::create()
+//                ->message('Logout successful');
+//
+//            return Response::create()
+//                ->withCookie(
+//                    Config::get('AUTH_TOKEN'),
+//                    '',
+//                    -1800,
+//                    '/',
+//                    '',
+//                    false,
+//                    true,
+//                    'Strict'
+//                )
+//                ->isJson($responseData())
+//                ->setStatusCode(HttpStatus::OK);
+//        } catch (\Exception) {
+//            $responseData = ApiResponseData::create()
+//                ->message('Logout failed');
+//
+//            return Response::json($responseData(), HttpStatus::INTERNAL_SERVER_ERROR);
+//        }
+//    }
 }

@@ -21,6 +21,19 @@ abstract class BaseModel
         $this->db = MySql::getInstance($connectionName)->getConnection();
     }
 
+    public function toArray($columns = []): array
+    {
+        $columns = $columns ? array_intersect($columns, $this->columns) : $this->columns;
+
+        $data = [];
+
+        foreach ($columns as $column) {
+            $data[$column] = $this->$column ?? null;
+        }
+
+        return $data;
+    }
+
     protected function setTable(string $table): void
     {
         $this->table = $table;
@@ -59,7 +72,7 @@ abstract class BaseModel
      */
     public function fill(object $data, array $columns = []): self
     {
-        $columns = $columns ? array_intersect($columns, $this->columns) : $this->columns;
+        $columns = $columns ? array_merge($columns, $this->columns) : $this->columns;
 
         // TODO I could use reflection to transform values to types declared in the model
         foreach ($columns as $column) {
@@ -71,12 +84,14 @@ abstract class BaseModel
         return $this;
     }
 
-    public function rawSelectFirst(string $sql, array $binds = []): static
+    public function rawSelectFirst(string $sql, array $binds = [], array $columns = []): ?static
     {
         $stmt = $this->db->prepare($sql. ' LIMIT 1');
         $stmt->execute($binds);
 
-        return $stmt->fetch(PDO::FETCH_OBJ);
+        $data = $stmt->fetch(PDO::FETCH_OBJ);
+
+        return $data ? $this->fill($data, $columns) : null;
     }
 
     /**
@@ -86,6 +101,7 @@ abstract class BaseModel
     {
         $stmt = $this->db->prepare("SELECT * FROM $this->table WHERE id = :id LIMIT 1");
         $stmt->execute(['id' => $id]);
+
         $data = $stmt->fetch(PDO::FETCH_OBJ);
 
         return $data ? $this->fill($data) : null;

@@ -12,7 +12,7 @@ final class AuthModel extends BaseModel
     // Model properties
     public ?int $user_id = null;
     public ?string $ident = null;
-    public ?string $metadata = null;
+    public string|array|null $metadata = null;
 
     protected ?string $created_at = null;
     public ?string $used_at = null;
@@ -38,7 +38,7 @@ final class AuthModel extends BaseModel
         $stmt->execute([
             'user_id' => $this->user_id,
             'ident' => $this->ident,
-            'metadata' => json_encode($this->metadata),
+            'metadata' => is_array($this->metadata) ? json_encode($this->metadata) : $this->metadata,
             'expire_at' => $this->expire_at,
         ]);
     }
@@ -108,15 +108,15 @@ final class AuthModel extends BaseModel
             throw new \Exception('Jwt payload is empty');
         }
 
-        if ($jwtPayload['aud'] != 'auth') {
+        if ($jwtPayload->aud != 'auth') {
             throw new \Exception('Invalid jwt `aud`');
         }
 
-        if ($jwtPayload['exp'] < time()) {
+        if ($jwtPayload->exp < time()) {
             throw new \Exception('Jwt token expired');
         }
 
-        $jwtTokenData = json_decode($jwtPayload['sub'], true);
+        $jwtTokenData = json_decode($jwtPayload->sub, true);
 
         $this->user_id = $jwtTokenData['user_id'] ?? null;
         $this->ident = $jwtTokenData['ident'] ?? null;
