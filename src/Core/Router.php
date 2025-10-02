@@ -7,15 +7,46 @@ namespace ThinkHuge\Core;
 class Router
 {
     protected static ?self $instance = null;
-    protected array $routes = [];
-    protected array $namedRoutes = [];
     protected static Container $container;
 
     protected array $middlewares = [];
+
+    protected array $routes = [];
     protected array $routeMiddlewares = [];
+    protected array $routeConstraints = [];
+    protected array $namedRoutes = [];
 
     private function __construct()
     {
+    }
+
+    public function addRoute(string $method, string $uri, callable|array $action): void
+    {
+        $this->routes[$method][$uri] = $action;
+    }
+
+    public function addRouteMiddleware(string $method, string $uri, string $middleware): void
+    {
+        if (isset($this->routes[$method][$uri])) {
+            $this->routeMiddlewares[$method][$uri][] = $middleware;
+        }
+    }
+
+    public function addRouteConstraint(string $method, string $uri, string $param, string $constraint): void
+    {
+        if (isset($this->routes[$method][$uri])) {
+            $this->routeConstraints[$method][$uri][$param] = $constraint;
+        }
+    }
+
+    public function setRouteName(string $method, string $uri, string $name): void
+    {
+        if (isset($this->routes[$method][$uri])) {
+            $this->namedRoutes[$name] = [
+                'method' => $method,
+                'uri' => $uri,
+            ];
+        }
     }
 
     public static function setContainer(Container $container): void
@@ -40,57 +71,34 @@ class Router
         return self::$instance;
     }
 
-    public static function get(string $uri, callable|array $action): self
+    public static function get(string $uri, callable|array $action): RouteBuilder
     {
-        return self::getInstance()->addRoute('GET', $uri, $action);
+        return self::getInstance()->buildRoute('GET', $uri, $action);
     }
 
-    public static function post(string $uri, callable|array $action): self
+    public static function post(string $uri, callable|array $action): RouteBuilder
     {
-        return self::getInstance()->addRoute('POST', $uri, $action);
+        return self::getInstance()->buildRoute('POST', $uri, $action);
     }
 
-    public static function delete(string $uri, callable|array $action): self
+    public static function delete(string $uri, callable|array $action): RouteBuilder
     {
-        return self::getInstance()->addRoute('DELETE', $uri, $action);
+        return self::getInstance()->buildRoute('DELETE', $uri, $action);
     }
 
-    public static function put(string $uri, callable|array $action): self
+    public static function put(string $uri, callable|array $action): RouteBuilder
     {
-        return self::getInstance()->addRoute('PUT', $uri, $action);
+        return self::getInstance()->buildRoute('PUT', $uri, $action);
     }
 
-    public static function patch(string $uri, callable|array $action): self
+    public static function patch(string $uri, callable|array $action): RouteBuilder
     {
-        return self::getInstance()->addRoute('PATCH', $uri, $action);
+        return self::getInstance()->buildRoute('PATCH', $uri, $action);
     }
 
-    private function addRoute(string $method, string $uri, callable|array $action): self
+    private function buildRoute(string $method, string $uri, callable|array $action): RouteBuilder
     {
-        $this->routes[$method][$uri] = $action;
-
-        return $this;
-    }
-
-    /**
-     * Add route name to the last defined route
-     * @example Router::get('/user/create', [UserController::class, 'create'])->name('user.create');
-     *
-     * @param string $name
-     * @return self
-     */
-    public function name(string $name): self
-    {
-        // Get the last added route
-        $method = array_key_last($this->routes);
-        $uri = array_key_last($this->routes[$method]);
-
-        $this->namedRoutes[$name] = [
-            'method' => $method,
-            'uri' => $uri,
-        ];
-
-        return $this;
+        return (new RouteBuilder($method, $uri, $action));
     }
 
     /**
@@ -109,34 +117,6 @@ class Router
         } else {
             $instance->middlewares[] = $middleware;
         }
-    }
-
-    /**
-     * Add middleware to the last defined route
-     * @example
-     * ```
-     * Router::get('/user/create', [UserController::class, 'create'])
-     *      ->name('user.create')
-     *      ->withMiddleware(AuthMiddleware::class);
-     * ```
-     * @param string|array $middleware
-     * @return $this
-     */
-    public function withMiddleware(string|array $middleware): self
-    {
-        $method = array_key_last($this->routes);
-        $route = array_key_last($this->routes[$method]);
-
-        if (is_array($middleware)) {
-            $this->routeMiddlewares[$method][$route] = array_merge(
-                $this->routeMiddlewares[$method][$route] ?? [],
-                $middleware
-            );
-        } else {
-            $this->routeMiddlewares[$method][$route][] = $middleware;
-        }
-
-        return $this;
     }
 
     public static function getBaseUrl(): string
@@ -189,6 +169,8 @@ class Router
 
         $method = strtoupper($method);
 
+        //        dump($instance->routes);
+
         if (!isset($instance->routes[$method])) {
             throw new \Exception('Method not allowed (eg: ' . $method . ')', 405);
         }
@@ -197,9 +179,17 @@ class Router
         $uri = rtrim($uri, '/');
         $uri = $uri === '' ? '/' : $uri;
 
+        // Match exact route
+        if (isset($instance->routes[$method][$uri])) {
+            $action = $instance->routes[$method][$uri];
+
+            $instance->executeAction($action, [], $instance->getRouteMiddlewares($uri, $method));
+            return;
+        }
+
         foreach ($instance->routes[$method] as $route => $action) {
             // Convert route pattern to regex
-            $pattern = $instance->buildRoutePattern($route);
+            $pattern = $instance->buildRoutePattern($route, $instance->routeConstraints[$method][$route] ?? []);
 
             if (preg_match($pattern, $uri, $matches)) {
                 // Extract named parameters
@@ -217,16 +207,23 @@ class Router
      * Convert route pattern to regex (eg: /user/{id} => #^\/user\/(?P<id>[^\/]+)$#)
      *
      * @param string $route
+     * @param array $constraints
      * @return string
      */
-    private function buildRoutePattern(string $route): string
+    private function buildRoutePattern(string $route, array $constraints = []): string
     {
         // Normalize route - remove trailing slash
         $route = rtrim($route, '/');
         $route = $route === '' ? '/' : $route;
 
         // Convert {param} to named capture groups
-        $pattern = preg_replace('/\{([a-zA-Z_][a-zA-Z0-9_]*)}/', '(?P<$1>[^/]+)', $route);
+        //        $pattern = preg_replace('/\{([a-zA-Z_][a-zA-Z0-9_]*)}/', '(?P<$1>[^/]+)', $route);
+
+        $pattern = preg_replace_callback('/\{([a-zA-Z_][a-zA-Z0-9_]*)}/', function ($matches) use ($constraints) {
+            $param = $matches[1];
+            $paramPattern = $constraints[$param] ?? '[^/]+';
+            return "(?P<{$param}>{$paramPattern})";
+        }, $route);
 
         // Escape forward slashes and anchor the pattern
         return '#^' . str_replace('/', '\/', $pattern) . '$#';
@@ -238,7 +235,8 @@ class Router
     }
 
     /**
-     * Execute the route action with Request injection
+     * Resolve parameters, execute middlewares, execute action (ensure response is returned)
+     *
      * @throws \Exception
      */
     private function executeAction(callable|array $action, array $params = [], array $routeMiddlewares = []): void
@@ -269,7 +267,7 @@ class Router
         // Combine global and route-specific middlewares
         $allMiddlewares = array_merge($this->middlewares, $routeMiddlewares);
 
-        $request = Request::createFromGlobals();
+        $request = Request::getInstance();
 
         // Wrap with middlewares
         $response = $this->executeMiddlewares($request, $allMiddlewares, $handler);
