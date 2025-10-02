@@ -55,6 +55,21 @@ class Validator
         return $this;
     }
 
+    public function id(string $field, string $message = null): self
+    {
+        $value = $this->data[$field] ?? null;
+
+        if (
+            !isset($value) ||
+            filter_var($value, FILTER_VALIDATE_INT) === false ||
+            (int)$value <= 0
+        ) {
+            $this->errors[$field][] = $message ?? "$field must be a valid ID";
+        }
+
+        return $this;
+    }
+
     public function numeric(string $field, string $message = null): self
     {
         if (isset($this->data[$field]) && !is_numeric($this->data[$field])) {
@@ -116,6 +131,16 @@ class Validator
         return $this;
     }
 
+    public function check(string $field, bool $condition, string $message): self
+    {
+        $value = $this->data[$field] ?? null;
+
+        if (!$condition) {
+            $this->errors[$field][] = $message;
+        }
+
+        return $this;
+    }
 
     public function errors(): array
     {

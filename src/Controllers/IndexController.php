@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Controllers;
 
+use ThinkHuge\Core\Request;
 use ThinkHuge\Core\Response;
 use ThinkHuge\Core\View;
 
 class IndexController
 {
-    public function index(): void
+    /**
+     * @throws \Exception
+     */
+    public function index(Request $request): Response
     {
-        Response::html(View::render('index.index'));
+        return Response::html(View::render('index.index'));
     }
 }

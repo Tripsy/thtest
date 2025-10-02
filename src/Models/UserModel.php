@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Models;
 
+use PDO;
 use ThinkHuge\Enums\UserRole;
 
 final class UserModel extends BaseModel
@@ -64,14 +65,14 @@ final class UserModel extends BaseModel
         return $this->id;
     }
 
-    //    /**
-    //     * Get all users
-    //     */
-    //    public function all(): array
-    //    {
-    //        $stmt = $this->db->query("SELECT * FROM $this->table");
-    //        $rows = $stmt->fetchAll(PDO::FETCH_OBJ);
-    //
-    //        return array_map(fn ($row) => (new self())->fill($row), $rows);
-    //    }
+    public function autoComplete(string $name): array
+    {
+        $stmt = $this->db->prepare("SELECT id, name FROM $this->table WHERE name LIKE :name");
+
+        $stmt->execute([
+            'name' => "$name%"
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

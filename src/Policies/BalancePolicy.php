@@ -13,18 +13,18 @@ class BalancePolicy extends BasePolicy
     {
         parent::__construct($user, 'auth');
     }
-//
-//    public function create(): void
-//    {
-//    }
 
-//    /**
-//     * @throws PolicyException
-//     */
-//    public function edit(): void
-//    {
-//        if (!$this->isAuthenticated()) {
-//            throw new PolicyException('not_implemented', 500);
-//        }
-//    }
+    public function find(): void
+    {
+    }
+
+    /**
+     * @throws PolicyException
+     */
+    public function create(): void
+    {
+        if (!$this->isAdmin()) {
+            throw new PolicyException('authorized_only_for_admin', 403);
+        }
+    }
 }

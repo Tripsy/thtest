@@ -114,7 +114,6 @@ abstract class BaseModel
      */
     public function softDelete(): bool
     {
-        // TODO use transaction
         if (!$this->id) {
             throw new \Exception('Cannot delete entry without ID');
         }
@@ -133,8 +132,6 @@ abstract class BaseModel
      */
     public function delete(): bool
     {
-        // TODO use transaction
-
         if (!$this->id) {
             throw new \Exception('Cannot delete entry without ID');
         }

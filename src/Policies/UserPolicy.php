@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Policies;
 
-use ThinkHuge\Exceptions\PolicyException;
 use ThinkHuge\Models\UserModel;
 
 class UserPolicy extends BasePolicy
@@ -18,13 +17,17 @@ class UserPolicy extends BasePolicy
     {
     }
 
-    /**
-     * @throws PolicyException
-     */
-    public function edit(): void
+    public function find(): void
     {
-        if (!$this->isAuthenticated()) {
-            throw new PolicyException('not_implemented', 500);
-        }
     }
+
+//    /**
+//     * @throws PolicyException
+//     */
+//    public function edit(): void
+//    {
+//        if (!$this->isAuthenticated()) {
+//            throw new PolicyException('not_implemented', 500);
+//        }
+//    }
 }

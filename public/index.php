@@ -36,6 +36,7 @@ try {
     Router::get('/user/create', [\ThinkHuge\Controllers\UserController::class, 'create'])->name('user.create');
     //    Router::get('/user/update/{id}', [\ThinkHuge\Controllers\UserController::class, 'edit'])->name('user.edit');
 
+    Router::get('/api/user/find', [\ThinkHuge\Controllers\UserApiController::class, 'find'])->name('api.user.find');
     Router::post('/api/user', [\ThinkHuge\Controllers\UserApiController::class, 'create'])->name('api.user.create');
     //    Router::get('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'read'])->name('api.user.read');
     //    Router::put('/api/user/{id}', [\ThinkHuge\Controllers\UserApiController::class, 'update'])->name('api.user.update');
@@ -50,12 +51,10 @@ try {
     Router::get('/balance', [\ThinkHuge\Controllers\BalanceController::class, 'find'])->name('balance.find');
     Router::get('/balance/create', [\ThinkHuge\Controllers\BalanceController::class, 'create'])->name('balance.create');
 
+    Router::post('/api/balance', [\ThinkHuge\Controllers\BalanceApiController::class, 'create'])->name('api.balance.create');
+
     // Dispatch current request
     Router::dispatch($_SERVER['REQUEST_URI'], $_SERVER['REQUEST_METHOD']);
-
-    //    dump(Config::all());
-    //    dump(Router::link('user.find', [], true));
-    //    dump(Router::link('user.view', [], true));
 } catch (\Exception $e) {
 
     // TODO
@@ -63,4 +62,4 @@ try {
     dd($e->getTrace());
 }
 
-//after me, there shall be no more
+// After me, there shall be no more

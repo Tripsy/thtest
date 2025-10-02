@@ -92,15 +92,32 @@ class UserApiController
         }
     }
 
-//    public function read(int $id)
-//    {
-//    }
-//
-//    public function update(int $id)
-//    {
-//    }
-//
-//    public function delete(int $id)
-//    {
-//    }
+    public function find(Request $request): Response
+    {
+        $policy = new UserPolicy($request->getUser());
+
+        $policy->find();
+
+        $queryName = $request->get('name');
+
+        if (strlen($queryName) < 2) {
+            return Response::json([], HttpStatus::OK);
+        }
+
+        $results = (new UserModel())->autoComplete($queryName);
+
+        return Response::json($results, HttpStatus::OK);
+    }
+
+    //    public function read(int $id)
+    //    {
+    //    }
+    //
+    //    public function update(int $id)
+    //    {
+    //    }
+    //
+    //    public function delete(int $id)
+    //    {
+    //    }
 }

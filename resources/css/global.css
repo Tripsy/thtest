@@ -57,6 +57,7 @@
     }
 
     /* Form section */
+
     .form-section .form-part {
         @apply mb-4;
     }
@@ -90,6 +91,8 @@
 
     .form-section .form-part .form-element input[type="text"],
     .form-section .form-part .form-element input[type="email"],
+    .form-section .form-part .form-element input[type="number"],
+    .form-section .form-part .form-element input[type="date"],
     .form-section .form-part .form-element input[type="password"] {
         @apply flex h-10 w-full rounded-md placeholder:text-gray-400 border border-gray-300 px-3 py-2 text-base md:text-sm;
     }
@@ -107,5 +110,24 @@
 
     .form-section .form-part .form-errors {
         @apply text-sm font-bold text-error;
+    }
+
+    /* Autocomplete */
+
+    .autocomplete-results {
+        @apply absolute top-full left-0 right-0 bg-white border border-gray-300 rounded-md shadow-lg max-h-48 overflow-y-auto z-50 mt-1;
+    }
+
+    .autocomplete-item {
+        @apply px-3 py-2 cursor-pointer border-b border-gray-100 last:border-b-0;
+    }
+
+    .autocomplete-item:hover,
+    .autocomplete-item.autocomplete-active {
+        @apply bg-gray-50;
+    }
+
+    .autocomplete-item.autocomplete-active {
+        @apply bg-blue-50 border-blue-200;
     }
 }

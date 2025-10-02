@@ -103,7 +103,7 @@
                                         name="role"
                                         value="{{ $role }}"
                                         class="form-radio text-blue-600 focus:ring focus:ring-blue-300"
-                                        checked="{{ $role === 'client' }}"
+                                        @if($role === 'client') checked @endif
                                 >
                                 <span>{{ ucfirst(strtolower($role)) }}</span>
                             </label>
