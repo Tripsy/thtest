@@ -88,6 +88,10 @@ class Response
             $cookie .= '; SameSite=' . $sameSite;
         }
 
+        if (!isset($this->headers['Set-Cookie'])) {
+            $this->headers['Set-Cookie'] = [];
+        }
+
         // Multiple cookies → append instead of overwrite
         $this->headers['Set-Cookie'][] = $cookie;
 
@@ -145,10 +149,7 @@ class Response
 
     private function content(): void
     {
-        echo match ($this->contentType) {
-            ContentType::JSON => json_encode($this->content),
-            default => $this->content,
-        };
+        echo $this->content;
     }
 
     /**
@@ -160,7 +161,13 @@ class Response
 
         // Set headers
         foreach ($this->headers as $name => $value) {
-            header("$name: $value");
+            if (is_array($value)) {
+                foreach ($value as $v) {
+                    header("$name: $v", false);
+                }
+            } else {
+                header("$name: $value");
+            }
         }
 
         // Set default Content-Type if not set
