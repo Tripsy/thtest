@@ -91,6 +91,32 @@ class Validator
         return $this;
     }
 
+    public function match(string $field, string $value, string $message = null): self
+    {
+        $fieldValue = $this->data[$field] ?? null;
+        $otherValue = $this->data[$value] ?? $value;
+
+        if ($fieldValue !== $otherValue) {
+            $this->errors[$field][] = $message ?? "$field must match $value";
+        }
+
+        return $this;
+    }
+
+    public function inArray(string $field, array $allowed, string $message = null): self
+    {
+        $value = $this->data[$field] ?? null;
+
+        if (!$value || !in_array($value, $allowed, true)) {
+            $allowedList = implode(', ', $allowed);
+
+            $this->errors[$field][] = $message ?? "$field must be one of: {$allowedList}";
+        }
+
+        return $this;
+    }
+
+
     public function errors(): array
     {
         return $this->errors;

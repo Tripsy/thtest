@@ -6,6 +6,8 @@ namespace ThinkHuge\Enums;
 
 enum UserRole: string
 {
+    use EnumTrait;
+
     case ADMIN = 'admin';
     case CLIENT = 'client';
 }

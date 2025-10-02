@@ -8,41 +8,40 @@ use ThinkHuge\Core\Request;
 use ThinkHuge\Core\Response;
 use ThinkHuge\Core\View;
 use ThinkHuge\Enums\HttpStatus;
+use ThinkHuge\Enums\UserRole;
+use ThinkHuge\Models\UserModel;
+use ThinkHuge\Policies\UserPolicy;
 
 class UserController
 {
-    public function find()
+    /**
+     * @throws \Exception
+     */
+    public function view(Request $request, int $id): Response
     {
-        //        $users = User::all();
+        $user = (new UserModel())->getById($id);
 
-        $users = [
-            ['name' => 'Alice'],
-            ['name' => 'Bob']
-        ];
-
-        $content = View::render('user.find', [
-            'users' => $users
+        $content = View::render('user.view', [
+            'user' => $user->toArray(['id', 'name', 'email', 'role', 'created_at', 'updated_at']),
         ]);
 
         return Response::html($content, HttpStatus::OK);
     }
 
-    public function view(Request $request, int $id): Response
+    /**
+     * @throws \Exception
+     */
+    public function create(Request $request): Response
     {
-        dump($request->all());
+        $policy = new UserPolicy($request->getUser());
 
-        $content = View::render('user.view');
+        $policy->create();
+
+        $content = View::render('user.create', [
+            'isAdmin' => $policy->isAdmin(),
+            'roles' => UserRole::values()
+        ]);
 
         return Response::html($content, HttpStatus::OK);
-    }
-
-    public function create()
-    {
-        echo View::render('user.create');
-    }
-
-    public function edit()
-    {
-        echo View::render('user.update');
     }
 }
