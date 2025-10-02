@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace ThinkHuge\Core;
 
 use eftec\bladeone\BladeOne;
+use ThinkHuge\Policies\AuthPolicy;
 
 class View
 {
     protected static ?BladeOne $blade = null;
+
+    protected static ?AuthPolicy $authPolicy = null;
 
     public static function getEngine(): BladeOne
     {
@@ -18,6 +21,10 @@ class View
                 __DIR__ . '/../../cache'
             );
         }
+
+        self::$authPolicy = new AuthPolicy(Request::getInstance()->getUser());
+
+        self::$blade->share('auth', self::$authPolicy);
 
         return self::$blade;
     }

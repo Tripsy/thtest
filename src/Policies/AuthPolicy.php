@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Policies;
 
-use ThinkHuge\Core\Request;
 use ThinkHuge\Exceptions\PolicyException;
+use ThinkHuge\Models\UserModel;
 
 class AuthPolicy extends BasePolicy
 {
-    public function __construct(Request $request, string $model)
+    public function __construct(?UserModel $user)
     {
-        parent::__construct($request, $model);
+        parent::__construct($user, 'auth');
     }
 
     /**

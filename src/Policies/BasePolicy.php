@@ -4,21 +4,23 @@ declare(strict_types=1);
 
 namespace ThinkHuge\Policies;
 
-use ThinkHuge\Core\Request;
 use ThinkHuge\Enums\UserRole;
+use ThinkHuge\Models\UserModel;
 
 abstract class BasePolicy
 {
     protected string $model;
 
     public readonly ?int $userId;
+    public readonly ?string $userName;
     public readonly ?UserRole $userRole;
 
-    public function __construct(Request $request, string $model)
+    public function __construct(?UserModel $user, string $model)
     {
         $this->model = $model;
-        $this->userId = $request->getUser()?->id;
-        $this->userRole = UserRole::from($request->getUser()->role);
+        $this->userId = $user?->id;
+        $this->userName = $user?->name;
+        $this->userRole = UserRole::tryFrom($user?->role ?? '');
     }
 
     public function isAuthenticated(): bool
