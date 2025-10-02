@@ -8,6 +8,8 @@ use ThinkHuge\Models\UserModel;
 
 class Request
 {
+    private static ?self $instance = null;
+
     private array $query;
     private array $post;
     private array $server;
@@ -18,7 +20,7 @@ class Request
     private string $body;
     private ?UserModel $user;
 
-    public function __construct()
+    private function __construct()
     {
         $this->query = $_GET ?? [];
         $this->post = $_POST ?? [];
@@ -29,6 +31,18 @@ class Request
         $this->uri = $this->determineUri();
         $this->body = file_get_contents('php://input') ?: '';
         $this->user = null;
+    }
+
+    /**
+     * Get the singleton instance
+     */
+    public static function getInstance(): self
+    {
+        if (self::$instance === null) {
+            self::$instance = new self();
+        }
+
+        return self::$instance;
     }
 
     /**
@@ -313,7 +327,7 @@ class Request
         $this->user = $user;
     }
 
-    public function getUser(): UserModel
+    public function getUser(): ?UserModel
     {
         return $this->user;
     }
