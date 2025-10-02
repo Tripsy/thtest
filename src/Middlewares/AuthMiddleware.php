@@ -46,7 +46,7 @@ class AuthMiddleware implements Middleware
 
             $user = $userModel->getById($activeToken->user_id);
 
-            if (time() - $activeToken->expire_at <= Config::get('AUTH_REFRESH_EXPIRE')) {
+            if (time() - strtotime($activeToken->expire_at) <= Config::get('AUTH_REFRESH_EXPIRE')) {
                 $activeToken->update([
                     'used_at' => (new \DateTime())->format('Y-m-d H:i:s'),
                     'expire_at' => createFutureDate((int)Config::get('AUTH_EXPIRE'))->format('Y-m-d H:i:s'),
@@ -61,7 +61,7 @@ class AuthMiddleware implements Middleware
 
             return $next($request);
         } catch (\Exception $e) {
-            //            dump($e->getMessage());
+//             dd($e->getMessage());
 
             return $next($request);
         }

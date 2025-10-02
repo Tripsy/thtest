@@ -4,7 +4,7 @@ CREATE TABLE `user`
     `name`       VARCHAR(255)             NOT NULL,
     `email`      VARCHAR(255)             NOT NULL UNIQUE,
     `password`   VARCHAR(255)             NOT NULL,
-    `role`       ENUM ('CLIENT', 'ADMIN') NOT NULL DEFAULT 'CLIENT',
+    `role`       ENUM ('client', 'admin') NOT NULL DEFAULT 'client',
     `created_at` TIMESTAMP                NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at` TIMESTAMP                NULL     DEFAULT NULL,
     `deleted_at` TIMESTAMP                NULL     DEFAULT NULL,
