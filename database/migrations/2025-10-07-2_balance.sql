@@ -1,3 +1,4 @@
+#3
 CREATE TABLE `balance`
 (
     `id`               BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

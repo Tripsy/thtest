@@ -11,10 +11,6 @@ services:
             SERVER_NAME: th-test.test
         depends_on:
             - php
-        networks:
-            development:
-                aliases:
-                    - th-test.test
     php:
         container_name: th-test.php
         build:
@@ -23,8 +19,15 @@ services:
         volumes:
             - .:/var/www/html
             - ./docker/docker-php.ini:/usr/local/etc/php/conf.d/docker-php.ini
-        networks:
-            development:
-networks:
-    development:
-        external: true
+    mysql:
+        container_name: th-test.mysql
+        image: mariadb:11.4
+        volumes:
+            - ./mysql:/var/lib/mysql
+        environment:
+            MYSQL_DATABASE: 'thtest'
+            MYSQL_ROOT_PASSWORD: 'secret'
+            MYSQL_TCP_PORT: 3306
+        command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_general_ci']
+        ports:
+            - 3306:3306

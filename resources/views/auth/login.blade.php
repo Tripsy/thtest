@@ -40,7 +40,7 @@
                             type="email"
                             placeholder="eg: example@domain.com"
                             autoComplete="email"
-                            value="engine@play-zone.ro"
+                            value="admin@example.com"
                     />
                 </div>
             </div>

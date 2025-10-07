@@ -33,7 +33,6 @@ dist-ssr
 /.phpunit.cache
 
 # PHP
-/cache
 /vendor
 .env
 .env.backup

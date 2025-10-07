@@ -1,3 +1,4 @@
+#4
 CREATE TABLE `account_token`
 (
     `id`         BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
