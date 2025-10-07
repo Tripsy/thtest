@@ -51,6 +51,14 @@ $ composer install
 $ pnpm install
 ```
 
+### 6. Run app
+
+```
+$ pnpm run dev
+```
+
+Note: this will generate public resources (eg: css, js)
+
 ## Notes
 
 - There is a default user created as email `admin@example.com` and password: `Test123!`
